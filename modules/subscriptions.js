@@ -12,8 +12,9 @@
     return u || 'KRW';
   }
   function amountOf(v) {
+    if (v == null || v === '') return null;
     var n = Number(v);
-    return isFinite(n) ? n : 0;
+    return isFinite(n) ? n : null;
   }
   function normalizeItem(raw) {
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
@@ -40,8 +41,8 @@
     return { updated: clean(j.updated), items: items };
   }
   function monthlyOf(item) {
-    if (!item || item.status === '해지됨') return 0;
-    var n = amountOf(item.amount);
+    if (!item || item.status === '해지됨' || item.amount == null) return 0;
+    var n = item.amount;
     if (n < 0) n = 0;
     if (item.cycle === '년') return n / 12;
     return n;
@@ -75,7 +76,7 @@
     return order.map(function (key) { return { currency: key, amount: map[key] }; });
   }
   function formatMoney(amount, currency) {
-    var n = amountOf(amount);
+    var n = amount == null ? 0 : amount;
     if (currency === 'USD') {
       var cents = Math.round(n * 100) / 100;
       var text = cents.toLocaleString('en-US', { minimumFractionDigits: cents % 1 ? 2 : 0, maximumFractionDigits: 2 });
@@ -140,13 +141,13 @@
         return '<div><span>한 달 합계</span><b>' + h(formatTotal(row.amount, row.currency)) + '</b></div>';
       }).join('')
       : '<div><span>한 달 합계</span><b>' + h(formatMoney(0, 'KRW')) + '</b></div>';
-    var note = '매년 구독은 12로 나눈 금액이에요. 해지된 항목은 합계에서 빼요.';
+    var note = '매년 구독은 12로 나눈 금액이에요. 해지된 항목과 금액이 비어 있는 항목은 합계에서 빼요.';
     var updated = whenLabel(data.updated);
     var rows = sortItems(items, today).map(function (item) {
       var soon = isSoon(item, today);
       var late = item.status !== '해지됨' && daysUntil(item.next, today) != null && daysUntil(item.next, today) < 0;
       var cls = 'sub-item' + (soon ? ' is-soon' : late ? ' is-late' : '');
-      var pay = '<b>' + h(formatMoney(item.amount, item.currency)) + '</b>';
+      var pay = '<b>' + h(item.amount == null ? '금액 미확인' : formatMoney(item.amount, item.currency)) + '</b>';
       var cycle = cycleLabel(item.cycle);
       return '<article class="' + cls + '"><div class="sub-top"><strong>' + h(item.name) + '</strong>' + statusChip(item.status, h) + '</div>' +
         '<p class="sub-pay">' + pay + (cycle ? '<span>' + h(cycle) + '</span>' : '') + ddayChip(item, today, h) + '</p>' +

@@ -82,6 +82,43 @@ assert.ok(empty.includes('등록된 구독이 없어요'));
 assert.equal(subs.normalizeFile([1, 2]), null);
 assert.equal(subs.normalizeFile(null), null);
 
+const unknown = subs.normalizeFile({
+  updated: '',
+  items: [
+    { name: '미확인', amount: null, currency: 'KRW', cycle: '월', next: '', status: '유지', memo: '메모' },
+    { name: '날짜만없음', amount: 29000, currency: 'KRW', cycle: '월', next: '', status: '유지', memo: '' }
+  ]
+});
+assert.equal(unknown.items[0].amount, null);
+assert.equal(unknown.items[0].next, '');
+assert.equal(unknown.items[1].next, '');
+assert.equal(subs.monthlyOf(unknown.items[0]), 0);
+assert.equal(subs.monthlyOf(unknown.items[1]), 29000);
+const unknownHtml = subs.renderSubs(unknown, today, h);
+assert.ok(unknownHtml.includes('금액 미확인'));
+assert.ok(unknownHtml.includes('미확인'));
+assert.ok(unknownHtml.includes('29,000원'));
+assert.ok(!unknownHtml.includes('곧 결제'));
+assert.ok(!unknownHtml.includes('D-day'));
+assert.equal(subs.totals(unknown.items).length, 1);
+assert.equal(Math.round(subs.totals(unknown.items)[0].amount), 29000);
+
+const committed = subs.normalizeFile(JSON.parse(readFileSync(join(root, 'data/subscriptions.json'), 'utf8')));
+assert.equal(committed.items.length, 6);
+function articleOf(html, name) {
+  var i = html.indexOf(h(name));
+  assert.ok(i >= 0, name);
+  return html.slice(i, html.indexOf('</article>', i));
+}
+const committedHtml = subs.renderSubs(committed, today, h);
+const gemini = articleOf(committedHtml, 'Gemini (Google AI)');
+assert.ok(gemini.includes('금액 미확인'));
+assert.ok(!gemini.includes('곧 결제') && !gemini.includes('D-day') && !/D[+-]\d/.test(gemini));
+const plus = articleOf(committedHtml, 'ChatGPT Plus');
+assert.ok(plus.includes('29,000원'));
+assert.ok(!plus.includes('곧 결제') && !plus.includes('D-day') && !/D[+-]\d/.test(plus));
+assert.ok(committedHtml.includes('한 달 합계'));
+
 const sample = JSON.parse(readFileSync(join(root, 'data/bots/ruru.json'), 'utf8'));
 const ruru = bots.normalizeBot(sample, '루루');
 assert.equal(ruru.name, '루루');
