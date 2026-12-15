@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-15T11:02:22+09:00",
+ "updated": "2026-12-15T11:02:50+09:00",
  "items": [
   {
    "name": "Grok Super (X Subscription)",
@@ -47,13 +47,13 @@
    "memo": "가족 요금제, 은조님 결제 아님"
   },
   {
-   "name": "ChatGPT",
-   "amount": null,
+   "name": "ChatGPT Plus",
+   "amount": 29000,
    "currency": "KRW",
    "cycle": "월",
    "next": "",
    "status": "유지",
-   "memo": "네이버로 결제하는 것 같음 (금액·결제일 확인 필요)"
+   "memo": "네이버페이 결제 추정 · 금액은 Plus 공식 요금(부가세 포함)으로 임의 입력 · 결제일 미확인"
   }
  ]
 }
