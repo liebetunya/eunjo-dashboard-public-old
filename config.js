@@ -12,7 +12,7 @@
  * 시각은 한국 시간(Asia/Seoul), 24시간제예요.
  */
 window.DASHBOARD_CONFIG = {
-  version: 9,
+  version: 10,
 
   // 브라우저 탭 제목
   title: '은조님 대시보드',
@@ -23,23 +23,25 @@ window.DASHBOARD_CONFIG = {
   profile: { name: '은조', role: '생활의기준' },
 
   // 홈 화면 맨 위 안내 (짧은 개인 메모)
-  intro: '은조님의 하루를 한눈에 모아 둔 화면이에요. 루틴은 <b>2026.11.28 하루일과</b>이고, 뉴스는 그날 아침 <b>합본 브리핑</b>이에요. 캘린더, 감사일기, 지금 읽는 책, 할 일, 회의 노트, 프로젝트, 메모는 은조님 기록이에요. 직접 고친 내용은 <b>이 브라우저에만</b> 저장돼요.',
+  intro: '은조님의 하루를 한눈에 모아 둔 화면이에요. 맨 위는 <b>이번달 점수</b>와 목표예요. 루틴은 <b>2026.11.28 하루일과</b>이고, 뉴스는 그날 아침 <b>합본 브리핑</b>이에요. 캘린더, 지금 읽는 책, 할 일, 회의 노트, 봇 진행, 구독, 메모는 은조님 기록이에요. 직접 고친 내용은 <b>이 브라우저에만</b> 저장돼요.',
 
   modules: [
-    // ── 먼저 보이는 3가지: 날씨 · 루틴 · 뉴스 ──
+    // ── 맨 위: 이번달 점수·목표 ──
+    { id: 'pv',        on: true,  size: 'full' },   // 이번 달 사업 PV·목표. data/pv.enc.json 을 암호로 열면 이 브라우저에만 저장
+
+    // ── 날씨 · 루틴 · 뉴스 ──
     { id: 'weather',   on: true,  size: 'full', settings: { place: 'dongsak' } },   // 평택 동삭동
     { id: 'routine',   on: true,  size: 'half' },
     { id: 'news',      on: true,  size: 'half', settings: { view: 'briefing', category: 'general', feed: 'yna', count: 8 } },  // 기본은 data/briefing.json. RSS는 카드 아래 접힘. category: general | economy | it
-    { id: 'pv',        on: true,  size: 'full' },   // 이번 달 사업 PV. data/pv.enc.json 을 암호로 열면 이 브라우저에만 저장
 
     // ── 일정·기록 ──
     { id: 'calendar',  on: true,  size: 'full' },
-    { id: 'gratitude', on: true,  size: 'half' },   // 하루 세 줄 감사일기
     { id: 'reading',   on: true,  size: 'half' },   // 지금 읽는 책
     { id: 'todo',      on: true,  size: 'half' },
     { id: 'meetings',  on: true,  size: 'half' },
+    { id: 'subscriptions', on: true, size: 'half' }, // data/subscriptions.json. 금액은 다른 작업이 채워요
     { id: 'kpi',       on: false, size: 'half', settings: { goal: 0, unit: '만원' } },  // 매출 카드는 꺼 둠
-    { id: 'projects',  on: true,  size: 'full' },
+    { id: 'projects',  on: true,  size: 'full' },   // 봇 진행상황. data/bots/<slug>.json
 
     // ── 도구 ──
     { id: 'links',     on: false, size: 'half' },

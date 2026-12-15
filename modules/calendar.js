@@ -5,6 +5,7 @@
  */
 (function () {
   var viewYM = null; // { y, m }  보고 있는 해·달 (0부터)
+  var selectedDay = null;
   var WEEKDAYS = ['월', '화', '수', '목', '금', '토', '일'];
 
   function forceMonth(url) {
@@ -163,6 +164,19 @@
       Object.keys(byDay).forEach(function (k) { byDay[k].sort(function (a, b) { return (a.time || '99') < (b.time || '99') ? -1 : 1; }); });
       var title = viewYM.y + '년 ' + (viewYM.m + 1) + '월';
       var monthKey = ymKey(viewYM.y, viewYM.m);
+      var picked = selectedDay && byDay && /^\d{4}-\d{2}-\d{2}$/.test(selectedDay) ? selectedDay : today;
+      function dayTitle(date) {
+        var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date || '');
+        return m ? Number(m[2]) + '월 ' + Number(m[3]) + '일' : (date || '');
+      }
+      function agendaInner(date) {
+        var list = byDay[date] || [];
+        var head = '<h3 class="cal-h">' + h(dayTitle(date)) + ' 일정</h3>';
+        if (!list.length) return head + '<p class="small muted">이 날 일정이 없어요.</p>';
+        return head + '<ul class="list">' + list.map(function (e) {
+          return '<li><span class="routine-time">' + h(e.time || '종일') + '</span><span class="grow">' + h(e.title) + '</span></li>';
+        }).join('') + '</ul>';
+      }
 
       el.innerHTML =
         '<div class="cal-toolbar"><div class="cal-nav"><button type="button" class="btn small" data-cal="today">오늘</button>' +
@@ -174,7 +188,7 @@
         cells.map(function (date) {
           var inMonth = date.slice(0, 7) === monthKey, isToday = date === today, list = byDay[date] || [];
           var more = list.length > 3;
-          return '<div class="cal-day' + (isToday ? ' today' : '') + (inMonth ? '' : ' outside') + '" data-day="' + h(date) + '">' +
+          return '<div class="cal-day' + (isToday ? ' today' : '') + (date === picked ? ' selected' : '') + (inMonth ? '' : ' outside') + '" data-day="' + h(date) + '">' +
             '<div class="cal-day-head"><span class="cal-date">' + (date.slice(-2) === '01' ? (Number(date.slice(5, 7)) + '월 ') : '') + Number(date.slice(8, 10)) + '</span>' +
             (list.length ? '<span class="cal-count">' + list.length + '</span>' : '') + '</div>' +
             list.slice(0, 3).map(function (e) {
@@ -182,8 +196,9 @@
             }).join('') +
             (more ? '<div class="cal-more">+' + (list.length - 3) + '</div>' : '') +
             '</div>';
-        }).join('') + '</section></div>' +
-        '<p class="data-note">파란 동그라미는 오늘, 점은 그 날의 일정이에요. 날짜를 누르면 아래에 일정을 추가할 수 있어요. 화면 위쪽의 <b>다음 일정</b>은 이 달력의 가장 가까운 일정을 보여 줘요.</p>' +
+        }).join('') +         '</section></div>' +
+        '<div class="cal-agenda" data-agenda>' + agendaInner(picked) + '</div>' +
+        '<p class="data-note">파란 동그라미는 오늘, 점은 그 날의 일정이에요. 날짜를 누르면 아래 일정 추가의 날짜가 바뀌고, 휴대폰에서는 그날 목록이 달력 아래에 열려요. 화면 위쪽의 <b>다음 일정</b>은 이 달력의 가장 가까운 일정을 보여 줘요.</p>' +
 
         '<h3 class="cal-h">일정 추가</h3>' +
         '<form class="field" data-add><input type="date" name="date" value="' + today + '" aria-label="날짜"><input type="time" name="time" value="" style="max-width:120px" aria-label="시간"><input type="text" name="title" maxlength="80" placeholder="일정 이름" aria-label="일정 이름"><button class="btn small primary">추가</button></form>' +
@@ -209,8 +224,10 @@
       el.querySelector('[data-cal="today"]').addEventListener('click', function () { var g = Dashboard.seoulParts(new Date()); viewYM = { y: Number(g.year), m: Number(g.month) - 1 }; ctx.rerender(); });
       el.querySelectorAll('.cal-day[data-day]').forEach(function (dayEl) {
         dayEl.addEventListener('click', function () {
-          var inp = el.querySelector('[data-add] [name=date]'); if (inp) { inp.value = dayEl.dataset.day; inp.focus(); }
+          selectedDay = dayEl.dataset.day;
+          var inp = el.querySelector('[data-add] [name=date]'); if (inp) { inp.value = selectedDay; inp.focus(); }
           el.querySelectorAll('.cal-day').forEach(function (x) { x.classList.toggle('selected', x === dayEl); });
+          var agenda = el.querySelector('[data-agenda]'); if (agenda) agenda.innerHTML = agendaInner(selectedDay);
         });
       });
       var c = el.querySelector('[data-connect]');

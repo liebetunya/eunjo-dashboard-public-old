@@ -51,6 +51,7 @@
     routine: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M4 4l2 2M20 4l-2 2"/>',
     target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1"/>',
     flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+    bot: '<path d="M12 3v3"/><rect x="5" y="6" width="14" height="12" rx="3"/><path d="M9 12h.01M15 12h.01M8 16h8M3 11H5M19 11h2"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
     note: '<path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6"/>',
@@ -64,6 +65,8 @@
     close: '<path d="m6 6 12 12M6 18 18 6"/>',
     up: '<path d="m6 15 6-6 6 6"/>',
     down: '<path d="m6 9 6 6 6-6"/>',
+    left: '<path d="m15 6-6 6 6 6"/>',
+    right: '<path d="m9 6 6 6-6 6"/>',
     expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
     edit: '<path d="m16 3 5 5-12 12-6 1 1-6zM13 6l5 5"/>',
     trash: '<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7M14 10v7"/>',
@@ -274,7 +277,7 @@
     var tiles = [];
     state.layout.forEach(function (item) {
       var def = registry[item.type]; if (!def || !def.metric || tiles.length >= 4) return;
-      try { var m = def.metric(makeCtx(item, null)); if (m) tiles.push('<a class="metric-tile" href="#/m/' + h(item.uid) + '"><span class="metric-label">' + h(m.label) + '<span class="muted">›</span></span><span class="metric-value">' + h(m.value) + (m.unit ? '<small>' + h(m.unit) + '</small>' : '') + '</span><span class="metric-note">' + h(m.note || '') + '</span></a>'); } catch (e) {}
+      try { var m = def.metric(makeCtx(item, null)); if (m) tiles.push('<a class="metric-tile metric-' + h(item.type) + '" href="#/m/' + h(item.uid) + '"><span class="metric-label">' + h(m.label) + '<span class="muted">›</span></span><span class="metric-value">' + h(m.value) + (m.unit ? '<small>' + h(m.unit) + '</small>' : '') + '</span><span class="metric-note">' + h(m.note || '') + '</span></a>'); } catch (e) {}
     });
     return tiles.join('');
   }
@@ -284,14 +287,14 @@
     var g = seoulParts(new Date());
     var items = state.layout.filter(function (i) { return registry[i.type]; });
     return '<div class="metric-strip">' + metricsHtml() + '</div>' +
-      (CFG.intro ? '<div class="intro">' + CFG.intro + '</div>' : '') +
       '<div class="heading"><div><h1>오늘의 대시보드</h1><p>' + Number(g.month) + '월 ' + Number(g.day) + '일 ' + (DOW_KO[g.weekday] || '') + '요일 · 모듈 ' + items.length + '개 · 한국 시간 · 이 브라우저에 저장돼요</p></div>' +
       '<div class="heading-actions"><button class="btn ' + (editing ? 'on' : '') + '" data-action="edit">' + icon('edit') + (editing ? '편집 끝내기' : '배치 편집') + '</button><button class="btn primary" data-action="picker">' + icon('plus') + '모듈 추가</button></div></div>' +
       (editing ? '<p class="data-note" style="margin:-4px 0 12px">카드를 끌어서 옮기거나 ↑ ↓ 버튼으로 순서를 바꾸세요. ⤢ 는 반 칸/한 줄 전체, 🗑 는 빼기예요.</p>' : '') +
       (items.length ? '<div class="grid ' + (editing ? 'editing' : '') + '">' + items.map(function (i) { return cardHtml(i, false); }).join('') + '</div>' : '<div class="empty">아직 모듈이 없어요. <button class="btn primary small" data-action="picker">모듈 추가</button></div>') +
+      (CFG.intro ? '<div class="intro">' + CFG.intro + '</div>' : '') +
       footerHtml();
   }
-  function footerHtml() { return '<footer class="footer"><span>' + h(CFG.siteName || '은조님 대시보드') + ' · 루틴은 2026.11.28 하루일과 · 뉴스는 아침 합본 브리핑 · 캘린더·감사일기·책·할 일·회의·프로젝트·메모는 은조님 기록이에요</span><span>내 데이터는 이 기기 브라우저(localStorage)에만 저장 · 한국 시간(Asia/Seoul) · 24시간</span></footer>'; }
+  function footerHtml() { return '<footer class="footer"><span>' + h(CFG.siteName || '은조님 대시보드') + ' · 맨 위는 이번달 점수 · 루틴은 2026.11.28 하루일과 · 뉴스는 아침 합본 브리핑 · 캘린더·책·할 일·회의·봇 진행·구독·메모는 은조님 기록이에요</span><span>내 데이터는 이 기기 브라우저(localStorage)에만 저장 · 한국 시간(Asia/Seoul) · 24시간</span></footer>'; }
 
   function settingsHtml() {
     var p = state.profile;
