@@ -15,6 +15,8 @@ svg{flex:none}
 .shell{display:grid;grid-template-columns:216px minmax(0,1fr);min-height:100dvh;max-width:1264px;margin-inline:auto}
 .sidebar{position:sticky;top:0;height:100dvh;display:flex;flex-direction:column;gap:6px;padding:16px 12px;background:#fff;border-right:1px solid var(--line)}
 .brand{display:flex;align-items:center;gap:10px;padding:2px 8px 14px;flex:none}
+.brand-logo{width:52px;height:52px;border-radius:50%;object-fit:cover;flex:none}
+.topbar .brand-logo{width:40px;height:40px}
 .brand-mark{width:34px;height:34px;border-radius:9px;background:var(--primary);display:grid;place-items:center;color:#fff}
 .brand-mark svg{width:20px;height:20px}
 .brand-name{font-size:15px;font-weight:800;letter-spacing:-.03em;white-space:nowrap;line-height:1.2}

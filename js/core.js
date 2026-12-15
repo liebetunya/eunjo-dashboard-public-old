@@ -160,7 +160,7 @@
     });
     return links;
   }
-  function brandHtml() { return '<a class="brand" href="#/home" aria-label="' + h(CFG.siteName || '은조님 대시보드') + ' 홈"><span class="brand-mark">' + icon('grid') + '</span><span class="brand-name">' + h(CFG.siteName || '은조님 대시보드') + '<small>' + h(CFG.tagline || '생활의기준') + '</small></span></a>'; }
+  function brandHtml() { return '<a class="brand" href="#/home" aria-label="' + h(CFG.siteName || '은조님 대시보드') + ' 홈"><img class="brand-logo" src="assets/logo.png" alt="생활의기준 로고"><span class="brand-name">' + h(CFG.siteName || '은조님 대시보드') + '<small>' + h(CFG.tagline || '생활의기준') + '</small></span></a>'; }
 
 
   /* ---------- 상단 '다음 일정' (캘린더 모듈의 일정 · 1분마다 갱신) ---------- */
