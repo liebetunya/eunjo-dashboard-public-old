@@ -67,7 +67,7 @@
       var books = shownBooks(d);
       var timer;
       el.innerHTML = books.map(function (b, i) {
-        return '<article class="reading-book" data-book="' + i + '"><p class="quote">『' + h(b.title || '') + '』</p>' +
+        return '<article class="reading-book" data-book="' + i + '"><p class="quote"><span class="mini-ico">' + ctx.icon('book') + '</span>『' + h(b.title || '') + '』</p>' +
           '<p class="small muted">' + h([b.author, b.status].filter(Boolean).join(' · ')) + '</p>' +
           '<label class="small">한 줄<input type="text" data-note="' + i + '" maxlength="200" value="' + h(b.note || '') + '" aria-label="' + h(b.title || '책') + ' 한 줄"></label></article>';
       }).join('') + '<p class="data-note" data-st>적는 대로 이 브라우저에만 저장돼요</p>';

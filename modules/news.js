@@ -119,6 +119,7 @@
       html += sections.map(function (sec) {
         var items = (sec.items || []).filter(function (it) { return it && (String(it.title || '').trim() || String(it.text || '').trim()); });
         var title = String(sec.title || '').trim() || '이 묶음';
+        var secIcon = { world: 'sun', realestate: 'home', stocks: 'chart', invest: 'target', amway: 'flag', gossip: 'quote', insurance: 'info', bizinfo: 'news' }[sec.id] || 'news';
         var body = items.map(function (it) {
           var text = it.text == null ? '' : String(it.text);
           var itemTitle = String(it.title || '').trim() || leadTitle(text);
@@ -131,7 +132,7 @@
           return '<article class="briefing-item' + (itemTitle ? '' : ' text-only') + '">' + (itemTitle ? '<strong>' + h(itemTitle) + '</strong>' : '') +
             (text ? '<p>' + h(text) + '</p>' : '') + linkHtml + '</article>';
         }).join('');
-        return '<details class="briefing-acc" data-section="' + h(sec.id || '') + '"><summary><span class="briefing-acc-title">' + h(title) + '</span><span class="briefing-acc-count">' + items.length + '</span><span class="briefing-acc-preview">' + h(previewLine(items)) + '</span></summary><div class="briefing-acc-body">' + body + '</div></details>';
+        return '<details class="briefing-acc" data-section="' + h(sec.id || '') + '"><summary><span class="briefing-acc-title"><span class="mini-ico">' + ctx.icon(secIcon) + '</span>' + h(title) + '</span><span class="briefing-acc-count">' + items.length + '</span><span class="briefing-acc-preview">' + h(previewLine(items)) + '</span></summary><div class="briefing-acc-body">' + body + '</div></details>';
       }).join('');
       box.innerHTML = html;
     }).catch(function () {

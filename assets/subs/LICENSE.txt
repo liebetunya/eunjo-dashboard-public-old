@@ -1,0 +1,3 @@
+YouTube, Google Gemini, and OpenAI marks in the SVG files are from simple-icons (https://simpleicons.org), used under the MIT License.
+Grok and Coupang images are the sites' own favicons, stored here so the page does not hotlink them.
+북모리 has no bundled logo; the card shows a letter instead.

@@ -53,6 +53,8 @@
     flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
     bot: '<path d="M12 3v3"/><rect x="5" y="6" width="14" height="12" rx="3"/><path d="M9 12h.01M15 12h.01M8 16h8M3 11H5M19 11h2"/>',
     sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+    moon: '<path d="M16 3.5A7.5 7.5 0 1 0 20.5 15 6.2 6.2 0 0 1 16 3.5z"/>',
+    book: '<path d="M5 4.5h9.5A2.5 2.5 0 0 1 17 7v12.5H8A3 3 0 0 0 5 16.5z"/><path d="M5 4.5v12"/>',
     clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/>',
     note: '<path d="M5 3h10l4 4v14H5zM14 3v5h5M8 12h8M8 16h6"/>',
     link: '<path d="M10 13a5 5 0 0 0 7 0l4-4a5 5 0 0 0-7-7l-2 2M14 11a5 5 0 0 0-7 0l-4 4a5 5 0 0 0 7 7l2-2"/>',

@@ -23,6 +23,64 @@
     if (c >= 71 && c <= 77) return ['🌨️', '눈']; if (c >= 80 && c <= 82) return ['🌧️', '소나기']; if (c >= 85 && c <= 86) return ['🌨️', '눈 소나기'];
     if (c >= 95) return ['⛈️', '뇌우']; return ['🌡️', '알 수 없음'];
   }
+  function wxKind(c) {
+    if (c === 0) return 'sun';
+    if (c <= 2) return 'partly';
+    if (c === 3) return 'cloud';
+    if (c === 45 || c === 48) return 'fog';
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return 'rain';
+    if ((c >= 71 && c <= 77) || (c >= 85 && c <= 86)) return 'snow';
+    if (c >= 95) return 'storm';
+    return 'cloud';
+  }
+  function wxIcon(kind) {
+    var paths = {
+      sun: '<circle cx="12" cy="12" r="3.2" fill="currentColor"/><g stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M12 3.2v2M12 18.8v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M3.2 12h2M18.8 12h2M4.6 19.4l1.4-1.4M18 6l1.4-1.4"/></g>',
+      partly: '<circle cx="8.5" cy="9" r="2.6" fill="currentColor"/><path d="M9 16.5h7.2a2.6 2.6 0 0 0 .2-5.2 3.6 3.6 0 0 0-6.8 1A2.6 2.6 0 0 0 9 16.5z" fill="currentColor"/>',
+      cloud: '<path d="M7.2 17h9.2a3 3 0 0 0 .3-6 4.2 4.2 0 0 0-8 1.2A3 3 0 0 0 7.2 17z" fill="currentColor"/>',
+      fog: '<g stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M5 8.5h14M4 12h16M6 15.5h12"/></g>',
+      rain: '<path d="M7.5 13.2h8.6a2.8 2.8 0 0 0 .2-5.6 3.8 3.8 0 0 0-7.2 1.1 2.8 2.8 0 0 0-1.6 4.5z" fill="currentColor"/><g stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M9 16.2l-.8 2.6M12.5 16.2l-.8 2.6M16 16.2l-.8 2.6"/></g>',
+      snow: '<path d="M7.5 12.4h8.6a2.8 2.8 0 0 0 .2-5.6 3.8 3.8 0 0 0-7.2 1.1 2.8 2.8 0 0 0-1.6 4.5z" fill="currentColor"/><g stroke="currentColor" stroke-width="1.4" stroke-linecap="round"><path d="M9 15.4v2.6M8 16.7h2M12.6 15.4v2.6M11.6 16.7h2M16.2 15.4v2.6M15.2 16.7h2"/></g>',
+      storm: '<path d="M7.5 12.2h8.6a2.8 2.8 0 0 0 .2-5.6 3.8 3.8 0 0 0-7.2 1.1 2.8 2.8 0 0 0-1.6 4.5z" fill="currentColor"/><path d="M13 12.2 11 16h2l-1.4 3.6 3.6-4.4h-2z" fill="currentColor"/>'
+    };
+    return '<svg viewBox="0 0 24 24" aria-hidden="true">' + (paths[kind] || paths.cloud) + '</svg>';
+  }
+  function dayLabel(iso, i) {
+    if (i === 0) return '오늘';
+    if (i === 1) return '내일';
+    var g = Dashboard.seoulParts(new Date(iso + 'T12:00:00+09:00'));
+    var map = { Sun: '일', Mon: '월', Tue: '화', Wed: '수', Thu: '목', Fri: '금', Sat: '토' };
+    return (map[g.weekday] || '') + '요일';
+  }
+  var floatOpen = false;
+  function renderFloat(place, current, daily) {
+    var root = document.getElementById('wx-float');
+    if (!root) {
+      root = document.createElement('div');
+      root.id = 'wx-float';
+      root.className = 'wx-float';
+      document.body.appendChild(root);
+    }
+    var kind = wxKind(current.weather_code);
+    var label = code(current.weather_code)[1];
+    var rows = '';
+    var n = Math.min(7, (daily.time || []).length);
+    for (var i = 0; i < n; i++) {
+      var k = wxKind(daily.weather_code[i]);
+      rows += '<li class="wx-day"><span class="wx-ico ' + k + '">' + wxIcon(k) + '</span><span class="wx-day-name">' + dayLabel(daily.time[i], i) + '</span><span class="wx-day-temp">' + Math.round(daily.temperature_2m_min[i]) + '° / ' + Math.round(daily.temperature_2m_max[i]) + '°</span><span class="wx-day-pop">' + (daily.precipitation_probability_max[i] || 0) + '%</span></li>';
+    }
+    root.className = 'wx-float' + (floatOpen ? ' is-open' : '');
+    root.innerHTML = '<div class="wx-panel" id="wx-panel" role="dialog" aria-label="' + place.label + ' 7일 예보"><div class="wx-panel-head"><strong>' + place.label + ' · 7일</strong><button type="button" class="wx-x" data-wx-toggle aria-label="7일 예보 접기">×</button></div><ul class="wx-days">' + rows + '</ul><p class="wx-note">Open-Meteo · 평택 동삭동</p></div>' +
+      '<button type="button" class="wx-fab" data-wx-toggle aria-expanded="' + (floatOpen ? 'true' : 'false') + '" aria-controls="wx-panel"><span class="wx-ico ' + kind + '">' + wxIcon(kind) + '</span><span class="wx-fab-copy"><b>' + Math.round(current.temperature_2m) + '°</b><small>' + label + '</small></span></button>';
+    root.querySelectorAll('[data-wx-toggle]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        floatOpen = !floatOpen;
+        root.classList.toggle('is-open', floatOpen);
+        var fab = root.querySelector('.wx-fab');
+        if (fab) fab.setAttribute('aria-expanded', floatOpen ? 'true' : 'false');
+      });
+    });
+  }
   // 한국 환경부 기준(㎍/㎥): 미세먼지 PM10, 초미세먼지 PM2.5
   function grade(v, kind) {
     var t = kind === 'pm10' ? [30, 80, 150] : [15, 35, 75], n = ['좋음', '보통', '나쁨', '매우 나쁨'], c = ['green', '', 'amber', 'red'];
@@ -52,7 +110,7 @@
     render: function (el, ctx) {
       var h = ctx.h, p = PLACES.find(function (x) { return x.value === ctx.settings.place; }) || PLACES[0];
       el.innerHTML = '<p class="muted small">' + h(p.label) + ' 날씨를 불러오고 있어요…</p>';
-      var w = 'https://api.open-meteo.com/v1/forecast?latitude=' + p.lat + '&longitude=' + p.lon + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=3';
+      var w = 'https://api.open-meteo.com/v1/forecast?latitude=' + p.lat + '&longitude=' + p.lon + '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&hourly=temperature_2m,precipitation_probability,weather_code&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=Asia%2FSeoul&forecast_days=7';
       var a = 'https://air-quality-api.open-meteo.com/v1/air-quality?latitude=' + p.lat + '&longitude=' + p.lon + '&current=pm10,pm2_5&timezone=Asia%2FSeoul';
       Promise.all([getJson(w, p.value), getJson(a, p.value + ':air').catch(function () { return null; })]).then(function (r) {
         var j = r[0], air = r[1], cur = j.current, wc = code(cur.weather_code), hr = j.hourly, d = j.daily, now = cur.time.slice(0, 13);
@@ -66,7 +124,8 @@
           (g10 ? '미세먼지 <span class="chip ' + g10.c + '">' + g10.n + ' ' + Math.round(pm10) + '</span> ' : '') + (g25 ? '초미세먼지 <span class="chip ' + g25.c + '">' + g25.n + ' ' + Math.round(pm25) + '</span>' : '') + '</p>' +
           '<p class="weather-tip">' + h(advice(cur, d, pm25)) + '</p></div>' +
           '<div><div class="hours hours8" aria-label="8시간 예보">' + next + '</div><div class="days">' + days + '</div></div></div>' +
-          '<p class="data-note">날씨·대기질 자료: Open-Meteo · ' + cur.time.slice(11, 16) + ' 기준 · 지역은 ⚙ 설정에서 바꿔요</p>';
+          '<p class="data-note">날씨·대기질 자료: Open-Meteo · ' + cur.time.slice(11, 16) + ' 기준 · 7일 예보는 화면 가장자리 단추 · 지역은 ⚙ 설정에서 바꿔요</p>';
+        renderFloat(p, cur, d);
       }).catch(function () { el.innerHTML = '<p class="empty">날씨를 불러오지 못했어요. 잠시 뒤 다시 열어 보세요.</p>'; });
     }
   });

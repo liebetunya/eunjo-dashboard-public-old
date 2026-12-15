@@ -12,7 +12,7 @@
  * 시각은 한국 시간(Asia/Seoul), 24시간제예요.
  */
 window.DASHBOARD_CONFIG = {
-  version: 11,
+  version: 12,
 
   // 브라우저 탭 제목
   title: '은조님 대시보드',
@@ -30,21 +30,21 @@ window.DASHBOARD_CONFIG = {
     { id: 'pv',        on: true,  size: 'full' },   // 이번 달 사업 PV·목표. data/pv.enc.json 을 암호로 열면 이 브라우저에만 저장
 
     // ── 날씨 · 루틴 · 뉴스 ──
-    { id: 'weather',   on: true,  size: 'full', settings: { place: 'dongsak' } },   // 평택 동삭동
+    { id: 'weather',   on: true,  size: 'half', settings: { place: 'dongsak' } },   // 평택 동삭동
     { id: 'routine',   on: true,  size: 'half' },
     { id: 'news',      on: true,  size: 'half', settings: { view: 'briefing', category: 'general', feed: 'yna', count: 8 } },  // 기본은 data/briefing.json. RSS는 카드 아래 접힘. category: general | economy | it
 
     // ── 일정·기록 ──
-    { id: 'calendar',  on: true,  size: 'full' },
+    { id: 'calendar',  on: true,  size: 'half' },
     { id: 'reading',   on: true,  size: 'half' },   // 지금 읽는 책
     { id: 'todo',      on: true,  size: 'half' },
-    { id: 'subscriptions', on: true, size: 'full' }, // data/subscriptions.json. 금액은 다른 작업이 채워요
+    { id: 'subscriptions', on: true, size: 'half' }, // data/subscriptions.json. 금액은 다른 작업이 채워요
     { id: 'kpi',       on: false, size: 'half', settings: { goal: 0, unit: '만원' } },  // 매출 카드는 꺼 둠
-    { id: 'projects',  on: true,  size: 'full' },   // 봇 진행상황. data/bots/<slug>.json
+    { id: 'projects',  on: true,  size: 'half' },   // 봇 진행상황. data/bots/<slug>.json
 
     // ── 도구 ──
     { id: 'links',     on: false, size: 'half' },
-    { id: 'memo',      on: true,  size: 'full' },
+    { id: 'memo',      on: true,  size: 'half' },
     { id: 'clock',     on: false, size: 'half' },
     { id: 'expenses',  on: false, size: 'half' },
     { id: 'pomodoro',  on: false, size: 'half' }

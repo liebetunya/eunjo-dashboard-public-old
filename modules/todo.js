@@ -67,7 +67,7 @@
         [['all', '전체'], ['open', '남은 일'], ['done', '끝낸 일']].map(function (x) { return '<button type="button" data-filter="' + x[0] + '" class="' + (f === x[0] ? 'active' : '') + '" aria-pressed="' + (f === x[0]) + '">' + x[1] + '</button>'; }).join('') +
         '</div><span class="small muted">남은 일 ' + left + '개</span></div>' +
         (shown.length ? '<ul class="list">' + shown.map(function (i) {
-          return '<li><input type="checkbox" data-toggle="' + i.id + '"' + (i.done ? ' checked' : '') + ' aria-label="' + h(i.text) + ' 완료"><span class="grow ' + (i.done ? 'done-text' : '') + '">' + h(i.text) + '</span>' +
+          return '<li><span class="mini-ico" aria-hidden="true">' + ctx.icon(i.important ? 'flag' : 'check') + '</span><input type="checkbox" data-toggle="' + i.id + '"' + (i.done ? ' checked' : '') + ' aria-label="' + h(i.text) + ' 완료"><span class="grow ' + (i.done ? 'done-text' : '') + '">' + h(i.text) + '</span>' +
             '<button class="icon-btn" data-star="' + i.id + '" aria-label="중요 표시" title="중요" style="color:' + (i.important ? '#E8A400' : '#C3CAD3') + '">★</button>' +
             '<button class="icon-btn" data-del="' + i.id + '" aria-label="삭제" title="삭제">' + ctx.icon('trash') + '</button></li>';
         }).join('') + '</ul>' : '<p class="empty" style="margin-top:8px">' + (f === 'done' ? '아직 끝낸 일이 없어요.' : '할 일이 없어요. 위에 적어 보세요.') + '</p>') +

@@ -131,6 +131,20 @@
     var g = Dashboard.seoulParts(d);
     return Number(g.year) + '.' + g.month + '.' + g.day + ' ' + g.hour + ':' + g.minute;
   }
+  var SUB_LOGOS = [
+    { re: /grok/i, src: 'assets/subs/grok.png' },
+    { re: /쿠팡|coupang/i, src: 'assets/subs/coupang.png' },
+    { re: /youtube/i, src: 'assets/subs/youtube.svg' },
+    { re: /gemini/i, src: 'assets/subs/gemini.svg' },
+    { re: /chatgpt|openai/i, src: 'assets/subs/openai.svg' }
+  ];
+  function subLogo(name, h) {
+    var i, hit = null;
+    for (i = 0; i < SUB_LOGOS.length; i++) if (SUB_LOGOS[i].re.test(name || '')) { hit = SUB_LOGOS[i]; break; }
+    if (hit) return '<img class="sub-logo" src="' + hit.src + '" alt="" width="28" height="28">';
+    var letter = String(name || '?').trim().charAt(0) || '?';
+    return '<span class="sub-letter" aria-hidden="true">' + h(letter) + '</span>';
+  }
   function renderSubs(data, today, h) {
     data = data || { updated: '', items: [] };
     var items = data.items || [];
@@ -149,7 +163,7 @@
       var cls = 'sub-item' + (soon ? ' is-soon' : late ? ' is-late' : '');
       var pay = '<b>' + h(item.amount == null ? '금액 미확인' : formatMoney(item.amount, item.currency)) + '</b>';
       var cycle = cycleLabel(item.cycle);
-      return '<article class="' + cls + '"><div class="sub-top"><strong>' + h(item.name) + '</strong>' + statusChip(item.status, h) + '</div>' +
+      return '<article class="' + cls + '"><div class="sub-top"><div class="sub-name">' + subLogo(item.name, h) + '<strong>' + h(item.name) + '</strong></div>' + statusChip(item.status, h) + '</div>' +
         '<p class="sub-pay">' + pay + (cycle ? '<span>' + h(cycle) + '</span>' : '') + ddayChip(item, today, h) + '</p>' +
         (item.memo ? '<p class="sub-memo">' + h(item.memo) + '</p>' : '') + '</article>';
     }).join('');

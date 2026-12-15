@@ -68,17 +68,18 @@
     if (status === '진행중') return '<span class="chip">' + h(status) + '</span>';
     return '<span class="chip gray">' + h(status) + '</span>';
   }
-  function taskHtml(t, h) {
+  function taskHtml(t, h, iconFn) {
     var pct = t.progress;
     var cls = 'bot-task' + (needsYou(t) ? ' needs-you' : isDone(t) ? ' is-done' : '');
     var bar = needsYou(t) ? ' is-attention' : isDone(t) ? ' is-done' : t.status === '대기' ? ' is-wait' : '';
-    return '<article class="' + cls + '"><div class="bot-task-top"><strong>' + h(t.title) + '</strong>' + statusChip(t.status, h) + '</div>' +
+    var lead = iconFn ? '<span class="mini-ico">' + iconFn('bot') + '</span>' : '';
+    return '<article class="' + cls + '"><div class="bot-task-top"><strong>' + lead + h(t.title) + '</strong>' + statusChip(t.status, h) + '</div>' +
       '<div class="progress' + bar + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + h(t.title) + ' ' + pct + '%"><i style="width:' + pct + '%"></i></div>' +
       '<p class="bot-task-meta"><span>' + pct + '%</span>' +
       (t.asked ? '<span>요청 ' + h(askedLabel(t.asked)) + '</span>' : '') +
       (t.next ? '<span>다음 ' + h(t.next) + '</span>' : '') + '</p></article>';
   }
-  function botsHtml(list, h) {
+  function botsHtml(list, h, iconFn) {
     if (!list || !list.length) return '<p class="empty">아직 올라온 봇 진행이 없어요.</p>';
     return list.map(function (b) {
       var active = sortActive(b.tasks.filter(function (t) { return !isDone(t); }));
@@ -88,8 +89,8 @@
       return '<section class="bot-block"><div class="bot-head"><strong>' + h(b.name) + '</strong>' +
         (when ? '<time class="small muted" datetime="' + h(b.updated) + '">' + h(when) + '</time>' : '') +
         (need ? '<span class="chip attention">확인 ' + need + '</span>' : '') + '</div>' +
-        (active.length ? active.map(function (t) { return taskHtml(t, h); }).join('') : '<p class="small muted">진행 중인 일이 없어요.</p>') +
-        (done.length ? '<details class="fold"><summary>완료 ' + done.length + '건</summary>' + done.map(function (t) { return taskHtml(t, h); }).join('') + '</details>' : '') +
+        (active.length ? active.map(function (t) { return taskHtml(t, h, iconFn); }).join('') : '<p class="small muted">진행 중인 일이 없어요.</p>') +
+        (done.length ? '<details class="fold"><summary>완료 ' + done.length + '건</summary>' + done.map(function (t) { return taskHtml(t, h, iconFn); }).join('') + '</details>' : '') +
         '</section>';
     }).join('');
   }
@@ -214,7 +215,7 @@
       if (botState.phase !== 'ready') {
         botPart = '<p class="muted small">봇 진행을 불러오고 있어요…</p>';
         loadBots().then(function () { ctx.rerender(); ctx.refreshMetrics(); }).catch(function () { ctx.rerender(); });
-      } else botPart = botsHtml(botState.list, h);
+      } else botPart = botsHtml(botState.list, h, ctx.icon);
       if (d.mode !== 'custom' && !cache && !failed) loadFile().then(function () { ctx.rerender(); }).catch(function () { ctx.rerender(); });
       var count = (d.mode === 'custom' || cache) && d.projects ? d.projects.length : 0;
       var summary = '직접 적은 프로젝트' + ((d.mode === 'custom' || cache) ? ' ' + count + '개' : '');

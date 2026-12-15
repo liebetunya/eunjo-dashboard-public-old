@@ -99,6 +99,27 @@
     return { time: time ? String(time) : '', text: text ? String(text) : '', mins: n, must: must, period: period };
   }
   function clockTime(t) { return /^\d{2}:\d{2}$/.test(t || '') ? t : ''; }
+  function slotIcon(time) {
+    var hm = clockTime(time);
+    var hour = hm ? Number(hm.slice(0, 2)) : 12;
+    if (hour < 11) return 'sun';
+    if (hour < 17) return 'clock';
+    return 'moon';
+  }
+  function dayProgress(items) {
+    var mins = [];
+    items.forEach(function (it) {
+      var hm = clockTime(it.time);
+      if (!hm) return;
+      mins.push(Number(hm.slice(0, 2)) * 60 + Number(hm.slice(3, 5)));
+    });
+    var g = Dashboard.seoulParts(new Date());
+    var now = Number(g.hour) * 60 + Number(g.minute);
+    var start = mins.length ? Math.min.apply(null, mins) : 6 * 60;
+    var end = mins.length ? Math.max.apply(null, mins) : 22 * 60;
+    if (end <= start) return now >= end ? 100 : 0;
+    return Math.max(0, Math.min(100, Math.round((now - start) / (end - start) * 100)));
+  }
   function formatItemMins(m) {
     m = Math.round(Number(m));
     if (!isFinite(m) || m < 0) return '';
@@ -245,6 +266,7 @@
           var key = keyOf(it, d.mode);
           var mins = typeof it.mins === 'number' ? formatItemMins(it.mins) : '';
           return '<li' + (i === cur ? ' class="now"' : '') + '><label><input type="checkbox" data-key="' + h(key) + '"' + (done[key] ? ' checked' : '') + '>' +
+            '<span class="mini-ico" aria-hidden="true">' + ctx.icon(slotIcon(it.time)) + '</span>' +
             '<span class="routine-time">' + h(clockTime(it.time)) + '</span>' +
             '<span class="routine-task">' + (it.must ? '<span class="routine-star" title="꼭 할 일">★</span> ' : '') + h(it.text) + '</span>' +
             (mins ? '<small>' + h(mins) + '</small>' : '<small></small>') +
@@ -255,8 +277,14 @@
     var sleepHtml = (sleep && (sleep.goal || sleep.lately))
       ? '<p class="routine-sleep">수면 목표 <b>' + h(sleep.goal || '') + '</b>' + (sleep.lately ? ' · 요즘은 <b>' + h(sleep.lately) + '</b>' : '') + '</p>'
       : '';
+    var donePct = items.length ? Math.round(count / items.length * 100) : 0;
+    var dayPct = dayProgress(items);
     el.innerHTML = '<div class="routine-head"><div><p>' + h(head) + '</p></div><strong class="routine-count" aria-live="polite">' + count + ' / ' + items.length + '</strong></div>' +
-      '<div class="progress" style="margin-top:8px"><i style="width:' + (items.length ? count / items.length * 100 : 0) + '%"></i></div>' +
+      '<div class="routine-gauges">' +
+      '<div><div class="routine-gauge-label"><span><span class="mini-ico">' + ctx.icon('check') + '</span>오늘 한 일</span><b>' + count + '/' + items.length + ' · ' + donePct + '%</b></div>' +
+      '<div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + donePct + '" aria-label="오늘 루틴 완료 ' + donePct + '%"><i style="width:' + donePct + '%"></i></div></div>' +
+      '<div><div class="routine-gauge-label"><span><span class="mini-ico">' + ctx.icon('clock') + '</span>하루 진행</span><b>' + dayPct + '%</b></div>' +
+      '<div class="progress is-wait" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + dayPct + '" aria-label="오늘 일정 시간 대비 ' + dayPct + '%"><i style="width:' + dayPct + '%"></i></div></div></div>' +
       '<p class="routine-next">다음: <strong>' + h(nextLabel(next)) + '</strong></p>' +
       chipHtml + sleepHtml +
       '<details class="fold" ' + (d.open !== false ? 'open' : '') + ' data-fold><summary>전체 루틴 펼치기</summary>' + listHtml + '</details>' +
