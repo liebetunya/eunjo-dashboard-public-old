@@ -8,6 +8,9 @@ name: 사이트 배포 + 뉴스 갱신
 on:
   push:
     branches: [main]
+  # 앱 토큰으로 올린 push는 Actions가 안 도는 경우가 있어, 처음 배포는 PR 이벤트로도 실행해요.
+  pull_request:
+    branches: [main]
   schedule:
     # 30분마다 (UTC 매시 8분·38분). 이 저장소는 포크라서 예약 실행이 기본으로 꺼져 있고,
     # 포크 이후 cron 문장이 한 번도 안 바뀌면 스케줄이 등록되지 않아요(실행 0건).
