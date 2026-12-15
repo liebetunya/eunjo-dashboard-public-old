@@ -260,7 +260,7 @@
       (def.settings && def.settings.length ? '<button class="icon-btn" data-action="settings" data-uid="' + h(item.uid) + '" aria-label="' + h(itemTitle(item)) + ' 설정" title="설정">' + icon('settings') + '</button>' : '') +
       (single ? '' : '<a class="icon-btn" href="#/m/' + h(item.uid) + '" aria-label="크게 보기" title="크게 보기">' + icon('external') + '</a>');
     return '<section class="card pad mod size-' + (single ? 'full' : h(item.size || def.size)) + '" data-mod="' + h(item.uid) + '" aria-labelledby="t-' + h(item.uid) + '">' +
-      '<div class="card-title"><h2 id="t-' + h(item.uid) + '">' + icon(def.icon) + '<span>' + h(itemTitle(item)) + '</span></h2><div class="card-tools">' + tools + '</div></div>' +
+      '<div class="card-title"><h2 id="t-' + h(item.uid) + '" class="nav-mod nav-mod-' + h(item.type) + '">' + icon(def.icon) + '<span>' + h(itemTitle(item)) + '</span></h2><div class="card-tools">' + tools + '</div></div>' +
       '<div class="mod-body"></div></section>';
   }
 
@@ -294,7 +294,7 @@
       (CFG.intro ? '<div class="intro">' + CFG.intro + '</div>' : '') +
       footerHtml();
   }
-  function footerHtml() { return '<footer class="footer"><span>' + h(CFG.siteName || '은조님 대시보드') + ' · 맨 위는 이번달 점수 · 루틴은 2026.11.28 하루일과 · 뉴스는 아침 합본 브리핑 · 캘린더·책·할 일·회의·봇 진행·구독·메모는 은조님 기록이에요</span><span>내 데이터는 이 기기 브라우저(localStorage)에만 저장 · 한국 시간(Asia/Seoul) · 24시간</span></footer>'; }
+  function footerHtml() { return '<footer class="footer"><span>' + h(CFG.siteName || '은조님 대시보드') + ' · 맨 위는 이번달 점수 · 루틴은 2026.11.28 하루일과 · 뉴스는 아침 합본 브리핑 · 캘린더·책·할 일·봇 진행·구독·메모는 은조님 기록이에요</span><span>내 데이터는 이 기기 브라우저(localStorage)에만 저장 · 한국 시간(Asia/Seoul) · 24시간</span></footer>'; }
 
   function settingsHtml() {
     var p = state.profile;
@@ -361,7 +361,7 @@
       '<input type="text" data-picker-search placeholder="모듈 이름으로 찾기 (예: 날씨, 할 일)" value="' + h(query || '') + '" aria-label="모듈 찾기">' +
       '<h3>추가할 수 있는 모듈</h3><div class="picker-grid">' + (avail.length ? avail.map(function (d) {
         var on = state.layout.some(function (i) { return i.type === d.id; });
-        return '<div class="picker-item">' + icon(d.icon) + '<div class="grow"><strong>' + h(d.title) + '</strong><small>' + h(d.description || '') + '</small></div>' +
+        return '<div class="picker-item nav-mod nav-mod-' + h(d.id) + '">' + icon(d.icon) + '<div class="grow"><strong>' + h(d.title) + '</strong><small>' + h(d.description || '') + '</small></div>' +
           (on && !d.multiple ? '<span class="chip green">추가됨</span>' : '<button class="btn small primary" data-action="add" data-type="' + h(d.id) + '">' + (on ? '하나 더' : '추가') + '</button>') + '</div>';
       }).join('') : '<p class="muted small">찾는 모듈이 없어요.</p>') + '</div>' +
       '<h3>내 화면 순서 <span class="muted small">(끌어서 옮기거나 ↑ ↓)</span></h3><ul class="list layout-list">' + state.layout.filter(function (i) { return registry[i.type]; }).map(function (i, n, arr) {

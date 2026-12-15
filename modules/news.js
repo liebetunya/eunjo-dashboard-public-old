@@ -49,6 +49,18 @@
     var lead = m[1].replace(/^(?:첫째|둘째|셋째|넷째|다음으로|마지막으로)\s*[,，]?\s*/, '').trim();
     return lead.length >= 2 ? lead : '';
   }
+  function previewLine(items) {
+    var it = (items && items[0]) || {};
+    var raw = String(it.title || '').trim();
+    if (!raw) {
+      var text = String(it.text || '').replace(/\s+/g, ' ').trim();
+      var sentence = text.split(/[.。]/)[0];
+      raw = sentence || text;
+    }
+    raw = raw.replace(/\s+/g, ' ').trim();
+    if (raw.length > 42) raw = raw.slice(0, 42) + '…';
+    return raw;
+  }
   function orderedSections(doc) {
     var list = ((doc && doc.sections) || []).filter(function (s) {
       return s && Array.isArray(s.items) && s.items.some(function (it) { return it && (String(it.title || '').trim() || String(it.text || '').trim()); });
@@ -106,20 +118,20 @@
       }
       html += sections.map(function (sec) {
         var items = (sec.items || []).filter(function (it) { return it && (String(it.title || '').trim() || String(it.text || '').trim()); });
-        return '<section class="briefing-sec" data-section="' + h(sec.id || '') + '">' +
-          (String(sec.title || '').trim() ? '<h3>' + h(sec.title) + '</h3>' : '') +
-          items.map(function (it) {
-            var text = it.text == null ? '' : String(it.text);
-            var title = String(it.title || '').trim() || leadTitle(text);
-            var links = (it.links || []).filter(function (l) { return l && (l.label || l.url); });
-            var linkHtml = links.length ? '<div class="briefing-links">' + links.map(function (l) {
-              var url = ctx.safeUrl(l.url || '');
-              var label = l.label || l.url || '링크';
-              return url ? '<a href="' + h(url) + '" target="_blank" rel="noopener noreferrer">' + h(label) + '</a>' : '<span>' + h(label) + '</span>';
-            }).join('') + '</div>' : '';
-            return '<article class="briefing-item' + (title ? '' : ' text-only') + '">' + (title ? '<strong>' + h(title) + '</strong>' : '') +
-              (text ? '<p>' + h(text) + '</p>' : '') + linkHtml + '</article>';
-          }).join('') + '</section>';
+        var title = String(sec.title || '').trim() || '이 묶음';
+        var body = items.map(function (it) {
+          var text = it.text == null ? '' : String(it.text);
+          var itemTitle = String(it.title || '').trim() || leadTitle(text);
+          var links = (it.links || []).filter(function (l) { return l && (l.label || l.url); });
+          var linkHtml = links.length ? '<div class="briefing-links">' + links.map(function (l) {
+            var url = ctx.safeUrl(l.url || '');
+            var label = l.label || l.url || '링크';
+            return url ? '<a href="' + h(url) + '" target="_blank" rel="noopener noreferrer">' + h(label) + '</a>' : '<span>' + h(label) + '</span>';
+          }).join('') + '</div>' : '';
+          return '<article class="briefing-item' + (itemTitle ? '' : ' text-only') + '">' + (itemTitle ? '<strong>' + h(itemTitle) + '</strong>' : '') +
+            (text ? '<p>' + h(text) + '</p>' : '') + linkHtml + '</article>';
+        }).join('');
+        return '<details class="briefing-acc" data-section="' + h(sec.id || '') + '"><summary><span class="briefing-acc-title">' + h(title) + '</span><span class="briefing-acc-count">' + items.length + '</span><span class="briefing-acc-preview">' + h(previewLine(items)) + '</span></summary><div class="briefing-acc-body">' + body + '</div></details>';
       }).join('');
       box.innerHTML = html;
     }).catch(function () {
